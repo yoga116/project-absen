@@ -65,6 +65,7 @@ export const api = {
     }),
   me: () => request('/auth/me'),
   logout: () => request('/auth/logout', { method: 'POST' }),
+  changePassword: (body) => request('/auth/change-password', { method: 'POST', body: JSON.stringify(body) }),
 
   // Security (Admin)
   getSecurityOverview: () => request('/security/overview'),

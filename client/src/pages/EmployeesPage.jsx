@@ -6,12 +6,14 @@ import { Avatar, Modal, StatusBadge } from '../components/UI';
 const AVATAR_COLORS = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#e11d48'];
 
 export default function EmployeesPage({ showToast }) {
+  // Data state
   const [employees, setEmployees] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [shifts, setShifts] = useState([]);
   const [search, setSearch] = useState('');
   const [deptFilter, setDeptFilter] = useState('');
 
+  // Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({
@@ -24,10 +26,11 @@ export default function EmployeesPage({ showToast }) {
     shift_id: '',
     status: 'Aktif',
     join_date: new Date().toISOString().slice(0, 10),
-    avatar_color: '#2563eb',
+    avatar_color: AVATAR_COLORS[0],
     password: '',
   });
 
+  // Load initial data
   const loadAll = async () => {
     const [emps, depts, shfs] = await Promise.all([
       api.getEmployees(),
@@ -39,10 +42,9 @@ export default function EmployeesPage({ showToast }) {
     setShifts(shfs);
   };
 
-  useEffect(() => {
-    loadAll();
-  }, []);
+  useEffect(() => loadAll(), []);
 
+  // Open modal for adding
   const openAdd = () => {
     setEditing(null);
     const nextNum = String(employees.length + 1).padStart(3, '0');
@@ -62,6 +64,7 @@ export default function EmployeesPage({ showToast }) {
     setModalOpen(true);
   };
 
+  // Open modal for editing
   const openEdit = (emp) => {
     setEditing(emp);
     setForm({
@@ -74,20 +77,20 @@ export default function EmployeesPage({ showToast }) {
       shift_id: emp.shift_id || '',
       status: emp.status,
       join_date: emp.join_date || '',
-      avatar_color: emp.avatar_color || '#2563eb',
-      password: '',
+      avatar_color: emp.avatar_color || AVATAR_COLORS[0],
+      password: '', // leave empty, only set if admin wants to reset
     });
     setModalOpen(true);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const payload = {
+      ...form,
+      department_id: form.department_id ? Number(form.department_id) : null,
+      shift_id: form.shift_id ? Number(form.shift_id) : null,
+    };
     try {
-      const payload = {
-        ...form,
-        department_id: form.department_id ? Number(form.department_id) : null,
-        shift_id: form.shift_id ? Number(form.shift_id) : null,
-      };
       if (editing) {
         await api.updateEmployee(editing.id, payload);
         showToast('Data karyawan berhasil diperbarui.');
@@ -103,12 +106,13 @@ export default function EmployeesPage({ showToast }) {
   };
 
   const handleDelete = async (emp) => {
-    if (!confirm(`Hapus karyawan ${emp.name}? Seluruh riwayat absensinya juga akan dihapus.`)) return;
+    if (!confirm(`Hapus karyawan ${emp.name}? Semua riwayat absensi akan dihapus.`)) return;
     await api.deleteEmployee(emp.id);
     showToast('Karyawan dihapus.');
     loadAll();
   };
 
+  // Filtered list
   const filtered = employees.filter((e) => {
     const matchSearch =
       e.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -120,6 +124,7 @@ export default function EmployeesPage({ showToast }) {
 
   return (
     <div className="space-y-5">
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-slate-900">Data Karyawan / Anggota</h2>
@@ -129,8 +134,7 @@ export default function EmployeesPage({ showToast }) {
           onClick={openAdd}
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-xs transition"
         >
-          <Plus className="w-4 h-4" />
-          Tambah Karyawan
+          <Plus className="w-4 h-4" /> Tambah Karyawan
         </button>
       </div>
 
@@ -143,13 +147,13 @@ export default function EmployeesPage({ showToast }) {
             placeholder="Cari nama, NIP, atau jabatan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
           />
         </div>
         <select
           value={deptFilter}
           onChange={(e) => setDeptFilter(e.target.value)}
-          className="sm:w-60 px-3 py-2 text-sm border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-blue-500"
+          className="sm:w-60 px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none"
         >
           <option value="">Semua Departemen</option>
           {departments.map((d) => (
@@ -161,10 +165,7 @@ export default function EmployeesPage({ showToast }) {
       {/* Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {filtered.map((emp) => (
-          <div
-            key={emp.id}
-            className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-sm transition flex flex-col justify-between"
-          >
+          <div key={emp.id} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-sm transition flex flex-col justify-between">
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -200,6 +201,7 @@ export default function EmployeesPage({ showToast }) {
               </div>
             </div>
 
+            {/* Action buttons */}
             <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end gap-2">
               <button
                 onClick={() => openEdit(emp)}
@@ -218,36 +220,34 @@ export default function EmployeesPage({ showToast }) {
         ))}
       </div>
 
-      {/* Modal */}
-      <Modal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Karyawan' : 'Tambah Karyawan Baru'}
-      >
+      {/* Modal for Add / Edit */}
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Edit Karyawan' : 'Tambah Karyawan Baru'}>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">NIP / ID *</label>
-              <input
-                required
-                value={form.nip}
-                onChange={(e) => setForm({ ...form, nip: e.target.value })}
-                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
-              <select
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
-              >
-                <option value="Aktif">Aktif</option>
-                <option value="Nonaktif">Nonaktif</option>
-              </select>
-            </div>
+          {/* NIP */}
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">NIP / ID *</label>
+            <input
+              required
+              value={form.nip}
+              onChange={(e) => setForm({ ...form, nip: e.target.value })}
+              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+            />
           </div>
 
+          {/* Status */}
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
+            <select
+              value={form.status}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+            >
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+
+          {/* Nama */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap *</label>
             <input
@@ -258,6 +258,7 @@ export default function EmployeesPage({ showToast }) {
             />
           </div>
 
+          {/* Email & Telepon */}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
@@ -278,6 +279,7 @@ export default function EmployeesPage({ showToast }) {
             </div>
           </div>
 
+          {/* Departemen & Jabatan */}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Departemen</label>
@@ -303,6 +305,7 @@ export default function EmployeesPage({ showToast }) {
             </div>
           </div>
 
+          {/* Shift & Tanggal Bergabung */}
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">Shift Default</label>
@@ -328,22 +331,16 @@ export default function EmployeesPage({ showToast }) {
             </div>
           </div>
 
+          {/* Password */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              {editing ? (
-                <span className="flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5" /> Reset Password{' '}
-                  <span className="text-slate-400 font-normal">(kosongkan jika tidak diganti)</span>
-                </span>
-              ) : (
-                <span className="flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5" /> Password Login
-                </span>
-              )}
+              <span className="flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5" /> {editing ? 'Reset Password' : 'Password Login'}
+              </span>
             </label>
             <input
               type="password"
-              value={form.password || ''}
+              value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               placeholder={editing ? 'Kosongkan jika tidak ingin mengubah password' : 'Default: 123456'}
               className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
@@ -354,6 +351,7 @@ export default function EmployeesPage({ showToast }) {
             )}
           </div>
 
+          {/* Buttons */}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm rounded-xl border border-slate-300">
               Batal
@@ -362,3 +360,8 @@ export default function EmployeesPage({ showToast }) {
               Simpan
             </button>
           </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

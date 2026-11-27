@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, Search, Mail, Phone } from 'lucide-react';
+import { Plus, Pencil, Trash2, Search, Mail, Phone, KeyRound } from 'lucide-react';
 import { api } from '../api';
 import { Avatar, Modal, StatusBadge } from '../components/UI';
 
@@ -25,6 +25,7 @@ export default function EmployeesPage({ showToast }) {
     status: 'Aktif',
     join_date: new Date().toISOString().slice(0, 10),
     avatar_color: '#2563eb',
+    password: '',
   });
 
   const loadAll = async () => {
@@ -56,6 +57,7 @@ export default function EmployeesPage({ showToast }) {
       status: 'Aktif',
       join_date: new Date().toISOString().slice(0, 10),
       avatar_color: AVATAR_COLORS[employees.length % AVATAR_COLORS.length],
+      password: '123456',
     });
     setModalOpen(true);
   };
@@ -73,6 +75,7 @@ export default function EmployeesPage({ showToast }) {
       status: emp.status,
       join_date: emp.join_date || '',
       avatar_color: emp.avatar_color || '#2563eb',
+      password: '',
     });
     setModalOpen(true);
   };
@@ -325,6 +328,32 @@ export default function EmployeesPage({ showToast }) {
             </div>
           </div>
 
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              {editing ? (
+                <span className="flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5" /> Reset Password{' '}
+                  <span className="text-slate-400 font-normal">(kosongkan jika tidak diganti)</span>
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5" /> Password Login
+                </span>
+              )}
+            </label>
+            <input
+              type="password"
+              value={form.password || ''}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              placeholder={editing ? 'Kosongkan jika tidak ingin mengubah password' : 'Default: 123456'}
+              className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"
+              required={!editing}
+            />
+            {!editing && (
+              <p className="text-xs text-slate-400 mt-1">Karyawan bisa ganti password sendiri setelah login.</p>
+            )}
+          </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm rounded-xl border border-slate-300">
               Batal
@@ -333,8 +362,3 @@ export default function EmployeesPage({ showToast }) {
               Simpan
             </button>
           </div>
-        </form>
-      </Modal>
-    </div>
-  );
-}

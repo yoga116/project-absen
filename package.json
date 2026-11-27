@@ -1,6 +1,9 @@
 {
   "name": "project-absen",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Sistem Manajemen Absensi Lengkap (SmartAttend)",
   "scripts": {
     "dev": "concurrently -n \"API,WEB\" -c \"cyan,magenta\" \"npm run dev:server\" \"npm run dev:client\"",
@@ -18,3 +21,4 @@
     "concurrently": "^9.1.0"
   }
 }
+

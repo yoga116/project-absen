@@ -17,6 +17,7 @@ import {
   Lock,
   User,
   AlertTriangle,
+  KeyRound,
 } from 'lucide-react';
 import { api, getStoredToken, setStoredToken } from './api';
 import { Avatar, Toast } from './components/UI';
@@ -29,6 +30,7 @@ import LeavesPage from './pages/LeavesPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import SecurityPage from './pages/SecurityPage';
+import ChangePasswordPage from './pages/ChangePasswordPage';
 
 const ADMIN_NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -45,6 +47,7 @@ const EMPLOYEE_NAV = [
   { id: 'checkin', label: 'Absen Masuk / Pulang', icon: Fingerprint },
   { id: 'my-history', label: 'Riwayat Absensi Saya', icon: History },
   { id: 'leaves', label: 'Pengajuan Izin & Cuti', icon: CalendarOff },
+  { id: 'change-password', label: 'Ganti Password', icon: KeyRound },
 ];
 
 function LoginScreen({ companyName, onLoginSuccess, initialAlert }) {
@@ -268,6 +271,8 @@ export default function App() {
               currentEmployee={session.employee}
             />
           );
+        case 'change-password':
+          return <ChangePasswordPage showToast={showToast} />;
         default:
           return <CheckInPage showToast={showToast} currentEmployee={session.employee} />;
       }
